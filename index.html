@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ผจญภัยต่อบล็อกคำสั่ง ป.5</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap');
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#e5f5ff,#fff1e6);font-family:Kanit,sans-serif;color:#26364b;padding:18px}
+main{max-width:850px;margin:auto}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.title{font-size:clamp(24px,5vw,36px);font-weight:700;color:#174b7a}.stats{display:flex;gap:8px}.pill{background:#fff;padding:7px 13px;border-radius:30px;box-shadow:0 2px 8px #163b5618;font-weight:600}
+.panel{background:#ffffffd9;border:1px solid #d4e7f1;border-radius:20px;padding:17px;margin-top:14px;box-shadow:0 7px 20px #33556b12}.scene{background:linear-gradient(135deg,#d9f2ff,#fff1cf);border-radius:17px;padding:15px}.mission{font-weight:700;color:#174b7a;font-size:20px}.board{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;max-width:340px;margin:14px auto 8px}.cell{aspect-ratio:1;border:1px solid #a6c9a5;border-radius:12px;display:grid;place-items:center;font-size:clamp(23px,6vw,38px);background:#e7f7dc}.cell.goal{background:#d9f2ff}.cell.start{background:#fff1c8}.cell.player{outline:4px solid #f59e0b;outline-offset:-4px}.hintline{text-align:center;font-size:13px;color:#526579}
+h3{margin:0 0 10px}.blocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.block,.btn{border:0;border-radius:12px;padding:12px;font:600 16px Kanit;cursor:pointer}.block{box-shadow:0 3px 0 #0001}.F{background:#dceeff;color:#174b7a}.R{background:#fff0c9;color:#855000}.L{background:#fce1ed;color:#9b315f}.B{background:#e9e2ff;color:#573b9b}.slots{display:grid;gap:8px}.slot{width:100%;text-align:left;background:#fff;border:2px dashed #aab9c7;border-radius:12px;padding:10px;font:500 15px Kanit;min-height:48px;cursor:pointer}.slot.filled{border-style:solid;border-color:#75b7ce}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btn{background:#2468bd;color:white;flex:1}.btn.alt{background:white;color:#345;border:1px solid #cbd5e1;flex:0 0 auto}.btn:disabled{opacity:.45;cursor:not-allowed}.feedback{text-align:center;font-weight:600;margin:12px 0 2px;min-height:25px}.lesson{background:#fff8df;border:1px solid #f1df9b;border-radius:14px;padding:12px;margin-top:14px;font-size:14px}
+@media(max-width:480px){body{padding:10px}.panel{padding:12px}.block,.btn{font-size:14px}}
+</style></head>
+<body><main>
+<header class="top"><div><div class="title">🐘 ผจญภัยหมู่บ้านไทย</div><div>เกมต่อบล็อกคำสั่ง • วิทยาการคำนวณ ป.5</div></div><div class="stats"><span class="pill">⭐ <b id="score">0</b> คะแนน</span><span class="pill">ด่าน <b id="level">1</b>/3</span></div></header>
+<section class="panel scene"><div class="mission" id="mission">ภารกิจที่ 1: เดินไปโรงเรียน</div><p id="story">น้องช้างอยู่หน้าบ้าน ช่วยพาเดินตรงไปโรงเรียนกันเถอะ!</p><div class="board" id="board"></div><div class="hintline">🐘 น้องช้าง = จุดเริ่มต้น　 🏫 = เป้าหมาย</div></section>
+<section class="panel"><h3>🧩 เลือกบล็อกคำสั่ง</h3><div class="blocks" id="blocks">
+<button class="block F" data-cmd="F">⬆️ เดินหน้า</button><button class="block R" data-cmd="R">↪️ เลี้ยวขวา</button><button class="block L" data-cmd="L">↩️ เลี้ยวซ้าย</button><button class="block B" data-cmd="B">⬇️ ถอยหลัง</button></div>
+<h3 style="margin-top:17px">📋 พื้นที่เรียงลำดับคำสั่ง</h3><div class="slots" id="slots"></div><div class="actions"><button class="btn" id="run">▶ เริ่มทำงาน</button><button class="btn alt" id="undo">↶ ย้อนกลับ</button><button class="btn alt" id="clear">ล้าง</button></div><div class="feedback" id="feedback" role="status" aria-live="polite">แตะบล็อกคำสั่ง แล้วแตะช่องที่ต้องการวาง</div></section>
+<div class="actions"><button class="btn alt" id="hint">💡 ขอคำใบ้</button><button class="btn" id="next" disabled>ด่านถัดไป →</button></div>
+<div class="lesson"><b>📚 ความรู้ที่ได้รับ</b><br>การเขียนโปรแกรมต้องเรียงลำดับคำสั่งให้ถูกต้อง เรียกว่า Sequence หากเรียงผิด ตัวละครอาจเดินไปไม่ถึงเป้าหมาย</div>
+</main>
+<script>
+(()=>{const $=id=>document.getElementById(id),levels=[
+{name:'เดินไปโรงเรียน',story:'น้องช้างอยู่หน้าบ้าน ช่วยพาเดินตรงไปโรงเรียนกันเถอะ!',start:[0,0],goal:[0,3],answer:['F','F','F'],hint:'เดินหน้า 3 ครั้งก็ถึงโรงเรียนแล้ว'},
+{name:'เลี้ยวเข้าวัด',story:'น้องช้างต้องเดินไปข้างหน้า แล้วเลี้ยวขวาเพื่อไปวัด',start:[0,0],goal:[2,2],answer:['F','F','R','F','F'],hint:'เดินหน้า 2 ครั้ง เลี้ยวขวา แล้วเดินหน้าอีก 2 ครั้ง'},
+{name:'ตามหาตลาดน้ำ',story:'ช่วยน้องช้างเดินไปข้างหน้า เลี้ยวซ้าย แล้วไปถึงตลาดน้ำ',start:[2,0],goal:[0,2],answer:['F','F','L','F','F'],hint:'เดินหน้า 2 ครั้ง เลี้ยวซ้าย แล้วเดินหน้า 2 ครั้ง'}];
+const labels={F:'⬆️ เดินหน้า',R:'↪️ เลี้ยวขวา',L:'↩️ เลี้ยวซ้าย',B:'⬇️ ถอยหลัง'};let level=0,score=0,commands=[],won=false,selected=null;
+function render(){let l=levels[level];$('level').textContent=level+1;$('score').textContent=score;$('mission').textContent=`ภารกิจที่ ${level+1}: ${l.name}`;$('story').textContent=l.story;
+let board=$('board');board.innerHTML='';for(let r=0;r<4;r++)for(let c=0;c<4;c++){let e=document.createElement('div');e.className='cell';if(r===l.goal[0]&&c===l.goal[1]){e.classList.add('goal');e.textContent='🏫'}else if(r===l.start[0]&&c===l.start[1]){e.classList.add('start');e.textContent='🐘'}else{e.textContent=['🌾','🪷','🏡','🌿'][(r+c)%4]}board.append(e)}
+$('slots').innerHTML='';for(let i=0;i<l.answer.length;i++){let b=document.createElement('button');b.className='slot '+(commands[i]?'filled':'');b.textContent=`${i+1}. ${commands[i]?labels[commands[i]]:'แตะเพื่อวางบล็อกคำสั่ง'}`;b.onclick=()=>{if(selected){commands[i]=selected;selected=null;renderSlots()}else if(commands[i]){commands.splice(i,1);renderSlots()}};$('slots').append(b)}$('next').disabled=!won;$('next').textContent=level===2?'ดูผลคะแนน 🏆':'ด่านถัดไป →';$('feedback').textContent='แตะบล็อกคำสั่ง แล้วแตะช่องที่ต้องการวาง'}
+function renderSlots(){[...$('slots').children].forEach((b,i)=>{b.classList.toggle('filled',!!commands[i]);b.textContent=`${i+1}. ${commands[i]?labels[commands[i]]:'แตะเพื่อวางบล็อกคำสั่ง'}`})}
+document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>{selected=b.dataset.cmd;$('feedback').textContent='เลือก '+labels[selected]+' แล้ว แตะช่องที่ต้องการวาง'});
+$('run').onclick=()=>{if(commands.length!==levels[level].answer.length){$('feedback').textContent='⚠️ กรุณาใส่บล็อกให้ครบ '+levels[level].answer.length+' ช่องก่อนนะ';return}if(commands.every((x,i)=>x===levels[level].answer[i])){won=true;score+=10;$('score').textContent=score;$('feedback').textContent='🎉 เก่งมาก! น้องช้างถึงเป้าหมายแล้ว ได้ 10 คะแนน';$('next').disabled=false}else $('feedback').textContent='💪 ยังไม่ถูกต้อง ลองตรวจสอบลำดับคำสั่งอีกครั้งนะ'};
+$('undo').onclick=()=>{commands.pop();renderSlots()};$('clear').onclick=()=>{commands=[];won=false;render()};$('hint').onclick=()=>$('feedback').textContent='💡 คำใบ้: '+levels[level].hint;
+$('next').onclick=()=>{if(!won)return;if(level<2){level++;commands=[];won=false;selected=null;render()}else{$('mission').textContent='🏆 ภารกิจสำเร็จ!';$('story').textContent='ยินดีด้วย นักเขียนโปรแกรมตัวน้อย!';$('feedback').textContent='🎊 จบเกมแล้ว ได้คะแนน '+score+' จาก 30 คะแนน';$('next').disabled=true;$('next').textContent='จบเกมแล้ว'}};
+render()})();
+</script></body></html>
